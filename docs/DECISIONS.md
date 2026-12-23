@@ -17,16 +17,16 @@ The first step is `bench/`: render the same sentences with Kokoro, Piper, MOSS-T
 ## 2026-10-20: Target platform
 The user runs Anki 26.9.3 on Windows desktop (Python 3.13). The add-on runs in Anki's bundled Python, so PyTorch-based models can't ship inside it; local engines must run on onnxruntime.
 
-## 2026-10-20: Kokoro's Japanese and Chinese go through misaki (decided by Claude, pending review)
+## 2026-10-20: Kokoro's Japanese and Chinese go through misaki (decided by Claude)
 kokoro-onnx phonemizes with espeak by default, which reads every kanji as "Chinese letter". The bench uses misaki (pyopenjtalk backend for Japanese), the phonemizer Kokoro was trained with. The add-on will need the same, which means shipping pyopenjtalk's native wheel per platform.
 
-## 2026-10-20: Whisper intelligibility check in the bench (decided by Claude, pending review)
+## 2026-10-20: Whisper intelligibility check in the bench (decided by Claude)
 Claude can't listen, and leaderboards don't cover every language. The bench transcribes each clip with Whisper small and reports the character error rate against the sentence, which catches voices saying the wrong words. Listening still decides naturalness.
 
-## 2026-10-20: No Piper voice for Chinese (decided by Claude, pending review)
+## 2026-10-20: No Piper voice for Chinese (decided by Claude)
 Piper's Chinese phonemizer (g2pW) needs PyTorch, which can't ship in Anki.
 
-## 2026-10-20: MOSS-TTS-Nano runs only when the user sets it up (decided by Claude, pending review)
+## 2026-10-20: MOSS-TTS-Nano runs only when the user sets it up (decided by Claude)
 Its runtime needs PyTorch, torchaudio and WeTextProcessing even on the ONNX path, and it isn't on PyPI, so the bench calls a checkout the user installs. Its core decode loop is numpy and onnxruntime only, and its built-in voices are pre-encoded, so a PyTorch-free port for the add-on looks possible.
 
 ## 2026-10-20: Engines per language
@@ -47,13 +47,13 @@ The add-on downloads Kokoro's fp32 model (310 MB, plus 27 MB of voices) on first
 ## 2026-10-20: Kokoro's Japanese and Chinese come later
 v0.1 doesn't bundle misaki and pyopenjtalk, so Japanese goes to Piper and Chinese to Edge TTS until a later version adds them. The English deck doesn't need them, and the add-on stays smaller. Chosen by the user.
 
-## 2026-10-20: Clips are MP3 (decided by Claude, pending review)
+## 2026-10-20: Clips are MP3 (decided by Claude)
 Every engine's output is saved as MP3 (soundfile encodes it; Edge already sends MP3): small enough to sync, and played by AnkiDroid and AnkiMobile.
 
-## 2026-10-20: Packaging for Windows (decided by Claude, pending review)
+## 2026-10-20: Packaging for Windows (decided by Claude)
 Anki 26.9.3 on Windows is an embedded Python 3.13 without numpy or onnxruntime, so the `.ankiaddon` bundles the engines' packages in `vendor/`, resolved for 64-bit Windows by `scripts/build.py` (75 MB). `vendor/` is appended to `sys.path`, so Anki's own copies of shared packages win. Models download on first use into `user_files/`, which Anki keeps across add-on updates. Other platforms need their own build, later.
 
-## 2026-10-20: How Psittacus ranks against other voices (decided by Claude, pending review)
+## 2026-10-20: How Psittacus ranks against other voices (decided by Claude)
 Psittacus speaks every `{{tts}}` tag in a language it covers (rank -10, above Anki's -100 fallback for system voices), but a tag that names another voice that exists keeps it (Psittacus drops to -60). `voices=Psittacus` asks for it explicitly.
 
 ## 2026-10-20: The add-on is a standalone tool for cards made by hand
@@ -62,8 +62,8 @@ Decks the user builds with Claude in `ntfifwyb/anki-setup` ship their audio, mad
 ## 2026-10-20: Kokoro's Japanese and Chinese ship with all their dictionaries
 v0.2 bundles misaki with pyopenjtalk-plus (Windows wheels, with OpenJTalk's dictionary) and jieba, without misaki's `[ja]` extra, which pulls in unidic and a second pyopenjtalk. The `.ankiaddon` grows from 75 MB to 205 MB, 76 MB of it Sudachi's dictionary, which pyopenjtalk-plus uses to correct homograph readings (方 as かた or ほう). Bundling everything keeps Japanese as heard in the bench and offline from the first clip; skipping Sudachi would have saved 76 MB. Chosen by the user.
 
-## 2026-10-20: Kokoro's Chinese reads below Japanese in the Whisper check (decided by Claude, pending review)
+## 2026-10-20: Kokoro's Chinese reads below Japanese in the Whisper check (decided by Claude)
 Kokoro's Chinese scores CER 0.36 on 我昨天把雨伞忘在车站了 (Whisper hears 白雨散望 for 把雨伞忘), the same as in the bench the user listened to; Japanese and the date sentence score 0. Chinese still goes to Kokoro first, as the engine order says, with Edge TTS as the fallback. If it sounds wrong to the user, Edge can go back to first for Chinese.
 
-## 2026-10-20: The clip cache is capped at 100 MB (decided by Claude, pending review)
+## 2026-10-20: The clip cache is capped at 100 MB (decided by Claude)
 `user_files/cache` holds every `{{tts}}` clip ever made, so it would grow without end. When the add-on's speaker starts (once per Anki session), the clips played least recently are deleted until the cache fits in 100 MB, about 6,000 clips. A cache hit refreshes the clip's date. The cap is a constant, not a setting: `config.json` holds the fill dialog's last choice and is rewritten on each fill. `core.Speaker` itself doesn't prune, so decks that build their audio with it keep their cache.
